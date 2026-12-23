@@ -9,10 +9,12 @@ use tokio::sync::watch;
 use crate::model::{Heartbeats, Sink, SinkError};
 
 pub mod betterstack;
+pub mod gatus;
 pub mod metrics;
 pub mod pulsetic;
 
 pub use betterstack::BetterStackHeartbeat;
+pub use gatus::GatusHeartbeat;
 pub use metrics::BetterStackMetrics;
 pub use pulsetic::PulseticHeartbeat;
 
@@ -32,7 +34,8 @@ pub fn build_heartbeat_sinks(
             client.clone(),
             heartbeats.clone(),
         )),
-        Arc::new(PulseticHeartbeat::new(client, heartbeats)),
+        Arc::new(PulseticHeartbeat::new(client.clone(), heartbeats.clone())),
+        Arc::new(GatusHeartbeat::new(client, heartbeats)),
     ]
 }
 
