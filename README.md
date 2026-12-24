@@ -111,6 +111,8 @@ pawpulse discover -o targets.yaml \
 pawpulse discover --check --existing targets.yaml # CI：已纳管的服务都配了 readinessProbe 吗
 ```
 
+DaemonSet 部署下没有 systemd，首页的 `s`、`l` 改为显示 DaemonSet 状态和各节点 agent 的日志：在 Pod 里直接请求 Kubernetes API，在 Pod 外执行 `kubectl`。`d` 在 Pod 里改为 `pawpulse discover --dry-run`（只列出 Service）；结果不论成败都显示在首页下方的面板里，`PgUp`/`PgDn` 滚动，`Esc` 关闭。打开方式：`kubectl -n pawpulse exec -it ds/pawpulse -- /pawpulse`。
+
 首页在不是终端的环境里（管道、脚本）会退回打印帮助。颜色遵守 `NO_COLOR`。
 
 ## 配置
@@ -255,7 +257,7 @@ KEDA 支持是内置的可选模块，不需要配置：agent 启动时（之后
 
 ## 安全
 
-- 只读权限：ClusterRole 只能 list/watch `services`、`pods`、`endpointslices`，以及 KEDA 的 `scaledobjects`、`interceptorroutes`（没装 KEDA 时后两条不起作用）；Role 只能读 `pawpulse-targets` 这一个 ConfigMap。不能读任何 Secret，也不读 KEDA 的 `TriggerAuthentication`（心跳地址通过卷挂载或本地文件提供）。
+- 只读权限：ClusterRole 只能 list/watch `services`、`pods`、`endpointslices`，以及 KEDA 的 `scaledobjects`、`interceptorroutes`（没装 KEDA 时后两条不起作用）；Role 只能读 `pawpulse-targets` 这一个 ConfigMap，以及 `pawpulse` 命名空间内的 DaemonSet 和 Pod 日志（给首页的 `s`、`l` 用）。不能读任何 Secret，也不读 KEDA 的 `TriggerAuthentication`（心跳地址通过卷挂载或本地文件提供）。
 - DaemonSet：容器以非 root（UID 65532）运行，根文件系统只读，丢弃全部 capabilities，不使用 hostNetwork，不监听任何端口。
 - systemd：以 root 运行（节点上的 kubeconfig 通常只有 root 能读），但去掉了全部 capabilities，文件系统只读，不监听任何端口；`systemd-analyze security` 评分 3.5（OK）。不想给管理员 kubeconfig 时用 `deploy/host/rbac.yaml` 生成只读的。
 - 心跳 URL 和 token 不会出现在日志里。

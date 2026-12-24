@@ -107,6 +107,8 @@ pawpulse discover -o targets.yaml \
 pawpulse discover --check --existing targets.yaml # CI: does every monitored Service have a readinessProbe
 ```
 
+A DaemonSet deployment has no systemd, so on the home screen `s` and `l` show the DaemonSet status and the agent logs from every node instead: through the Kubernetes API inside a Pod, through `kubectl` outside one. `d` inside a Pod runs `pawpulse discover --dry-run` (lists Services only). The result, success or failure, appears in a panel at the bottom of the home screen: `PgUp`/`PgDn` scroll, `Esc` closes it. To open it: `kubectl -n pawpulse exec -it ds/pawpulse -- /pawpulse`.
+
 When stdout is not a terminal (pipes, scripts) the home screen falls back to printing help. Colours respect `NO_COLOR`. The interface, prompts and most log messages are currently in Chinese.
 
 ## Configuration
@@ -251,7 +253,7 @@ Pushed to Better Stack when `metrics.betterstack` is set (this needs a Prometheu
 
 ## Security
 
-- Read-only access: the ClusterRole can only list and watch `services`, `pods`, and `endpointslices`, plus KEDA's `scaledobjects` and `interceptorroutes` (those two rules do nothing without KEDA); the Role can only read the one ConfigMap `pawpulse-targets`. PawPulse cannot read any Secret through the API, and does not read KEDA's `TriggerAuthentication` (heartbeat URLs arrive as a mounted volume or a local file).
+- Read-only access: the ClusterRole can only list and watch `services`, `pods`, and `endpointslices`, plus KEDA's `scaledobjects` and `interceptorroutes` (those two rules do nothing without KEDA); the Role can only read the one ConfigMap `pawpulse-targets`, plus DaemonSets and Pod logs in the `pawpulse` namespace (for `s` and `l` on the home screen). PawPulse cannot read any Secret through the API, and does not read KEDA's `TriggerAuthentication` (heartbeat URLs arrive as a mounted volume or a local file).
 - DaemonSet: the container runs as non-root (UID 65532) with a read-only root filesystem, all capabilities dropped, no hostNetwork, and no listening port.
 - systemd: runs as root (node kubeconfigs are usually readable by root only) but with every capability dropped, a read-only filesystem, and no listening port; `systemd-analyze security` rates it 3.5 (OK). Use `deploy/host/rbac.yaml` to give it a read-only kubeconfig instead of the admin one.
 - Heartbeat URLs and tokens never appear in logs.
