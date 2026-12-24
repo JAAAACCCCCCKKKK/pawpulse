@@ -118,6 +118,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
+          # 只取二进制包：image job 的 build-push-action 会额外上传 *.dockerbuild 构建记录，
+          # 不加过滤会一并下载，它下载失败就会拖垮整个发布。
+          pattern: pawpulse-*
           path: dist
           merge-multiple: true
       - name: 生成校验和
