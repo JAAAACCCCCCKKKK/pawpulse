@@ -24,7 +24,7 @@ pub(crate) const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 pub(crate) const DEFAULT_RETRY_BASE: Duration = Duration::from_secs(1);
 pub(crate) const MAX_RETRIES: u32 = 3;
 
-/// 构造两个心跳 sink（Better Stack、Pulsetic）。
+/// 构造三个心跳 sink（Better Stack、Pulsetic、Gatus）。
 pub fn build_heartbeat_sinks(
     client: reqwest::Client,
     heartbeats: watch::Receiver<Arc<Heartbeats>>,
@@ -39,7 +39,7 @@ pub fn build_heartbeat_sinks(
     ]
 }
 
-/// 构造全部 sink：前者是两个心跳 sink，后者是指标 sink（未配置 metrics 段时自行空操作）。
+/// 构造全部 sink：前者是三个心跳 sink，后者是指标 sink（未配置 metrics 段时自行空操作）。
 pub fn build_sinks(
     client: reqwest::Client,
     heartbeats: watch::Receiver<Arc<Heartbeats>>,
